@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="icon.svg">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="demo.css">
+    <title>Order relay demo</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Try to lose an order</h1>
+        <p>A made-up shop sends orders to the relay. The relay saves each one first, then passes it on to a sheet and a chat.</p>
+      </header>
+
+      <section class="controls" aria-label="Demo buttons">
+        <div class="buttons">
+          <button type="button" class="main" id="once">Place order</button>
+          <button type="button" id="twice">Send it twice</button>
+          <button type="button" id="fake">Send a fake order</button>
+          <button type="button" id="power">Take the sheet offline</button>
+        </div>
+        <p id="problem" role="alert"></p>
+        <p id="result" role="status">Press a button and watch where the order goes.</p>
+      </section>
+
+      <section aria-labelledby="orders-title">
+        <h2 id="orders-title">Orders in the relay</h2>
+        <p id="no-orders">No orders yet.</p>
+        <ul id="orders" tabindex="0" aria-labelledby="orders-title"></ul>
+      </section>
+
+      <div class="outside">
+        <section id="sheet">
+          <h2 id="sheet-title">Sheet <span id="sheet-state">Online</span></h2>
+          <div id="grid" class="grid" tabindex="0" role="region" aria-labelledby="sheet-title">
+            <table>
+              <thead>
+                <tr><td></td><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr>
+              </thead>
+              <tbody>
+                <tr class="names"><th></th><td>Order</td><td>Customer</td><td>Total</td><td>Currency</td><td>Ordered</td></tr>
+              </tbody>
+              <tbody id="rows"></tbody>
+              <tbody id="blank-rows" aria-hidden="true"></tbody>
+            </table>
+          </div>
+        </section>
+        <section>
+          <h2 id="chat-title">Chat</h2>
+          <ol id="messages" tabindex="0" aria-labelledby="chat-title"></ol>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="demo.js"></script>
+  </body>
+</html>

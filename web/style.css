@@ -1,0 +1,64 @@
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#e9ebf0, #12141a);
+  --surface: light-dark(#ffffff, #1c1f28);
+  --ink: light-dark(#1b1f2a, #eceef4);
+  --muted: light-dark(#555c6e, #a6adbf);
+  --line: light-dark(#cdd2dc, #3a4050);
+  --accent: #ffc02e;
+  --on-accent: #1b1f2a;
+  --problem: light-dark(#b52a12, #ff9a85);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--page);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+main { max-width: 1040px; margin: 0 auto; padding: 28px 20px 40px; display: grid; gap: 24px; }
+main > * { min-width: 0; }
+h1 { margin: 0; font-size: 2rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+h2 { margin: 0 0 10px; font-size: 1.125rem; font-weight: 700; }
+p { margin: 0; }
+header p { margin-top: 8px; color: var(--muted); }
+
+button { min-height: 44px; padding: 8px 16px; font: inherit; font-weight: 650; color: var(--ink); background: var(--surface); border: 2px solid var(--ink); border-radius: 3px; cursor: pointer; }
+/* Only with a mouse. A phone keeps this on the last button pressed, as if it were switched on. */
+@media (hover: hover) {
+  button:hover { color: var(--page); background: var(--ink); }
+  button.main:hover { background: #ffd166; }
+}
+button.main { color: var(--on-accent); background: var(--accent); }
+button:active { transform: translateY(1px); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.order:focus-visible { outline-offset: -3px; }
+
+#result { font-size: 1.0625rem; font-weight: 600; }
+#problem { padding: 12px 16px; font-weight: 600; color: var(--problem); border: 2px solid var(--problem); border-radius: 3px; }
+#result:empty, #problem:empty { display: none; }
+#no-orders { padding: 20px; color: var(--muted); border: 2px dashed var(--line); border-radius: 3px; }
+
+/* Each order is a delivery slip: what it is on the left, then a tear line, then one part per destination. */
+#orders { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.order { display: grid; grid-template-columns: 320px minmax(0, 1fr); background: var(--surface); border: 1px solid var(--line); border-radius: 3px; }
+.deliveries { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.about, .delivery { padding: 9px 14px; overflow-wrap: anywhere; min-width: 0; }
+.about { display: flex; flex-wrap: wrap; align-content: start; gap: 0 10px; font-variant-numeric: tabular-nums; }
+.total { color: var(--muted); }
+.delivery { display: flex; flex-wrap: wrap; align-items: center; align-content: start; gap: 4px 10px; border-left: 2px dashed var(--line); }
+.destination { text-transform: capitalize; font-weight: 600; }
+.status { padding: 1px 8px; font-size: 0.875rem; font-weight: 650; border: 1px solid var(--line); border-radius: 3px; }
+.sent .status::before { content: "\2713\00a0"; }
+.waiting .status { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+.failed .status { color: var(--problem); border-color: var(--problem); }
+.reason { order: 1; flex-basis: 100%; font-size: 0.875rem; color: var(--muted); }
+.sent .reason { order: 0; flex-basis: auto; }
+.delivery button { margin-left: auto; }
+
+@media (max-width: 720px) {
+  main { padding: 24px 16px 40px; }
+  .order, .deliveries { grid-template-columns: minmax(0, 1fr); }
+  .delivery { border-left: 0; border-top: 2px dashed var(--line); }
+}

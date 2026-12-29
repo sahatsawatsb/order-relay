@@ -1,0 +1,54 @@
+.controls { display: grid; gap: 16px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+#result { min-height: 3em; }
+
+/* The list keeps its height and scrolls inside itself, so the sheet and the chat never jump.
+   This height cuts through a row, which shows that the list goes on. */
+main { --list: 16.5rem; }
+#orders, #no-orders { height: var(--list); }
+#orders { overflow-y: auto; align-content: start; }
+#no-orders:not([hidden]) + #orders { display: none; }
+
+.outside { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; }
+.outside h2 { display: flex; align-items: center; gap: 10px; }
+#sheet-state { padding: 1px 8px; font-size: 0.875rem; font-weight: 650; border: 1px solid var(--line); border-radius: 3px; }
+.offline #sheet-state { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+
+.grid, #messages { height: calc(14rem + 2px); overflow: auto; background: var(--surface); border: 1px solid var(--line); }
+
+/* A spreadsheet: letters across the top, numbers down the side, lines around every cell. */
+.grid { --head: light-dark(#f0f2f6, #262a35); counter-reset: row; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.grid th, .grid td { height: 1.75rem; padding: 3px 10px; text-align: left; font-weight: 400; white-space: nowrap; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.grid th, thead td { text-align: center; color: var(--muted); background: var(--head); }
+thead th, thead td, .names > * { position: sticky; top: 0; z-index: 1; }
+.names > * { top: 1.75rem; }
+.names td { background: var(--surface); }
+tbody th { width: 40px; }
+tbody tr { counter-increment: row; }
+tbody th::before { content: counter(row); }
+.names td { font-weight: 700; }
+.grid td:nth-child(4) { text-align: right; }
+.offline .grid { background: repeating-linear-gradient(-45deg, var(--surface) 0 10px, var(--page) 10px 20px); }
+.offline table { opacity: 0.9; }
+
+/* A chat: one bubble per message, on a tinted background. */
+#messages { --bubble: light-dark(#ffffff, #2b303e); margin: 0; padding: 16px; list-style: none; border-radius: 12px; background: light-dark(#dfe4ef, #161922); }
+#messages li { width: fit-content; max-width: 92%; padding: 8px 14px 10px; background: var(--bubble); border-radius: 4px 16px 16px 16px; }
+#messages li + li { margin-top: 8px; }
+#messages:empty::before { content: "No messages yet."; color: var(--muted); }
+.from { font-size: 0.8125rem; font-weight: 700; }
+#messages time { margin-left: 8px; font-size: 0.8125rem; color: var(--muted); }
+
+/* A new row or message glows for a moment. */
+@media (prefers-reduced-motion: no-preference) {
+  #rows tr, #messages li { animation: arrive 1.6s ease-out; }
+  @keyframes arrive { from { background: color-mix(in srgb, var(--accent) 45%, var(--surface)); } }
+}
+
+@media (max-width: 720px) {
+  .outside { grid-template-columns: minmax(0, 1fr); }
+  .buttons button { flex: 1 1 140px; }
+  #result { min-height: 6em; }
+  main { --list: 21.25rem; }
+}

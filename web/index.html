@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="icon.svg">
+    <link rel="stylesheet" href="style.css">
+    <title>Orders | Order relay</title>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Order relay</h1>
+        <p>The latest orders from the shop, and where each one has got to.</p>
+      </header>
+      <p id="problem" role="alert"></p>
+      <p id="result" role="status"></p>
+      <section aria-labelledby="orders-title">
+        <h2 id="orders-title">Orders</h2>
+        <p id="no-orders">No orders yet.</p>
+        <ul id="orders"></ul>
+      </section>
+    </main>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
