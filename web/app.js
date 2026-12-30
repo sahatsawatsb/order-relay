@@ -96,8 +96,13 @@ export async function refreshUntil(check, seconds = 6) {
 async function tryAgain({ name }, { id, destination }) {
   const { ok } = await fetch(`/api/deliveries/${id}/retry`, { method: "POST" });
   if (!ok) return `The relay could not put order ${name} back in line, so press Try again once more.`;
-  // An old order leaves the list as soon as it has arrived everywhere. If it is gone, it was sent.
-  const find = (orders) => orders.flatMap(({ deliveries }) => deliveries).find((one) => one.id === id) ?? { status: "sent" };
+  // An old order leaves the list as soon as it has arrived everywhere. Newer orders can also push out one that
+  // still waits, but only when 100 older deliveries have not arrived, because the list always has the oldest 100.
+  const find = (orders) => {
+    const all = orders.flatMap(({ deliveries }) => deliveries);
+    const older = all.filter((one) => one.id < id && one.status !== "sent").length;
+    return all.find((one) => one.id === id) ?? { status: older < 100 ? "sent" : "waiting", lastError: null };
+  };
   const { status, lastError } = find(await refreshUntil((orders) => hasResult(find(orders))));
   if (status === "sent") return `Order ${name} was sent to the ${destination}.`;
   if (lastError) return `The ${destination} did not confirm order ${name} this time: ${lastError}.`;

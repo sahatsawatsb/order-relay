@@ -34,7 +34,9 @@ function addNew(list, items, make, scroller) {
 async function refreshDemo() {
   const state = await (await fetch("/demo/state")).json();
   sheetIsOnline = state.sheetIsOnline;
-  byId("power").textContent = sheetIsOnline ? "Take the sheet offline" : "Bring the sheet back";
+  const label = sheetIsOnline ? "Take the sheet offline" : "Bring the sheet back";
+  // Only when it changes, because Safari ignores a click if the text is replaced while the mouse button is down.
+  if (byId("power").textContent !== label) byId("power").textContent = label;
   byId("sheet-state").textContent = sheetIsOnline ? "Online" : "Offline";
   byId("sheet").classList.toggle("offline", !sheetIsOnline);
   const blankRows = Math.max(0, ROWS_IN_VIEW - state.rows.length);
@@ -90,27 +92,33 @@ async function takeOffline() {
   return `The sheet now answers ${answer}, so place an order and watch it wait.`;
 }
 
+/** How many of these orders wait for the sheet, and how many of them the relay has given up on. */
+function forSheet(orders) {
+  const copies = orders.flatMap(({ deliveries }) => deliveries).filter(({ destination }) => destination === "sheet");
+  const number = (wanted) => copies.filter(({ status }) => status === wanted).length;
+  return { waiting: number("waiting"), gaveUp: number("failed") };
+}
+
 async function bringBack() {
-  const orders = await refreshOrders(); // looks first, because the relay starts sending as soon as the sheet is back
-  const { answer } = await post("/demo/sheet/online");
+  // Looks first, because the relay starts sending as soon as the sheet is back.
+  const before = forSheet(await refreshOrders());
+  const rowsBefore = (await refreshDemo()).rows.length;
+  const { answer, changedAt } = await post("/demo/sheet/online");
   const started = Date.now();
-  const forSheet = (orders, wanted) =>
-    orders
-      .filter(({ deliveries }) => deliveries.some(({ destination, status }) => destination === "sheet" && status === wanted))
-      .map(({ id }) => id);
-
-  const waited = forSheet(orders, "waiting");
-  const gaveUp = forSheet(orders, "failed").length;
   const back = `The sheet answers ${answer} again`;
-  const rest = gaveUp ? `, but the relay had given up on ${count(gaveUp, "order")}, so press Try again` : "";
-  if (waited.length === 0) return `${back}${rest || ", and no order was waiting for it"}.`;
+  if (before.waiting > 0) say(`${back}, and ${count(before.waiting, "order")} will reach it on the next try.`);
 
-  say(`${back}, and ${count(waited.length, "order")} will reach it on the next try.`);
-  const stillWaits = (orders) => forSheet(orders, "waiting").some((id) => waited.includes(id));
-  const sent = forSheet(await refreshUntil((orders) => !stillWaits(orders), 10), "sent");
-  const arrived = waited.filter((id) => sent.includes(id)).length;
-  const seconds = Math.ceil((Date.now() - started) / 1000);
-  return `${back}, and ${arrived} of ${count(waited.length, "waiting order")} reached it within ${count(seconds, "second")}${rest}.`;
+  // Counts only orders placed before the sheet was back, because another window can place more meanwhile.
+  const early = ({ orderedAt }) => orderedAt < changedAt;
+  const orders = await refreshUntil((latest) => forSheet(latest.filter(early)).waiting === 0, 10);
+  const { waiting, gaveUp } = forSheet(orders.filter(early));
+  // Counts the sheet's own rows, because an old order leaves the relay's list as soon as it has arrived.
+  const arrived = (await refreshDemo()).rows.filter(early).length - rowsBefore;
+  const waited = count(arrived + waiting, "waiting order");
+  const seconds = count(Math.ceil((Date.now() - started) / 1000), "second");
+  const reached = arrived + waiting > 0 ? `, and ${arrived} of ${waited} reached it within ${seconds}` : "";
+  const rest = gaveUp > 0 ? `, but the relay had given up on ${count(gaveUp, "order")}, so press Try again` : "";
+  return `${back}${reached + rest || ", and no order was waiting for it"}.`;
 }
 
 for (const [id, action] of Object.entries(buttons)) {

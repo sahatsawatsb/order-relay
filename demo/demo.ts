@@ -83,8 +83,9 @@ export async function startDemo(ports: Ports): Promise<Relay> {
 
   router.post("/demo/sheet/:state", async (request, response) => {
     sheetIsOnline = request.params.state === "online";
+    const changedAt = new Date().toISOString();
     const { status } = await fetch(`${address}/sheet`);
-    response.json({ answer: `${status} ${STATUS_CODES[status]}` });
+    response.json({ answer: `${status} ${STATUS_CODES[status]}`, changedAt });
   });
 
   router.get("/demo/state", (_request, response) => {

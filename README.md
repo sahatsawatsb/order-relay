@@ -63,7 +63,7 @@ Do not rename or remove a destination while orders wait for it. They stay under 
 
 This is a sample. The shop, the sheet and the chat are made up, and it has not been tested with a real Shopify shop. Google Sheets and Slack do not take this JSON as it is, so each would need a small adapter.
 
-Only new orders are passed on, not later changes or cancellations. If this program itself is off, Shopify tries again for [4 hours](https://shopify.dev/docs/apps/build/webhooks/verify-deliveries#retries-and-failures), and an order that it cannot deliver by then never gets here.
+Only new orders are passed on, not later changes or cancellations. If this program itself is off, Shopify tries again for [4 hours](https://shopify.dev/docs/apps/build/webhooks/verify-deliveries#retries-and-failures), and an order that it cannot deliver by then never gets here. When deliveries keep failing, Shopify also [deletes the webhook](https://help.shopify.com/en/manual/fulfillment/setup/notifications/webhooks). Then nothing gets here until you create it again.
 
 An order can reach a destination more than once, as described above, and one that had to wait can get there after newer ones. Run only one copy of the program at a time, because two can send the same order. There is no login, and nobody gets a message when the program gives up on an order. Orders stay in the database file, with the customers' names, until you delete them.
 

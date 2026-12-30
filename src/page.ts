@@ -12,6 +12,8 @@ export function createPage(store: Store, demo?: Router): Express {
   // name at this computer to read the orders. Checking Origin stops one that presses Try again from outside.
   // A missing Origin is fine: a browser leaves it out when it opens this page, but never when it sends a POST.
   app.use((request, response, next) => {
+    // Stops a website that hides this page in a frame and gets someone to click Try again without knowing it.
+    response.set("Content-Security-Policy", "frame-ancestors 'none'");
     const host = request.get("Host") ?? "";
     const origin = request.get("Origin") ?? `http://${host}`;
     if (/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host) && origin === `http://${host}`) next();

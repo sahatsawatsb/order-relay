@@ -77,6 +77,8 @@ test("answers this computer only, and not on behalf of another website", async (
   assert.match(relay.page, /^http:\/\/127\.0\.0\.1:/, "WEBHOOK_HOST must not open the page as well");
   const { port } = new URL(relay.page);
   assert.equal(await statusOf(relay.page, { Host: `localhost:${port}` }), 200);
+  const { headers } = await fetch(relay.page);
+  assert.equal(headers.get("Content-Security-Policy"), "frame-ancestors 'none'", "no website may show the page in a frame");
   assert.equal(await statusOf(`${relay.page}/api/orders`, { Host: "localhost.shop.example" }), 403);
   const retry = `${relay.page}/api/deliveries/1/retry`;
   for (const Origin of ["https://shop.example", "http://127.0.0.1:1", "null"]) {
